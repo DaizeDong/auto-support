@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use auto-support, please cite it as below."
+title: auto-support
+type: software
+authors:
+  - alias: DaizeDong
+abstract: "Answer product Discord questions from public docs only; fail-closed leak guards; escalate the unsure to founders."
+version: "0.1.2"
+license: MIT
+repository-code: "https://github.com/DaizeDong/auto-support"
+url: "https://github.com/DaizeDong/auto-support"
+references:
+  - type: software
+    title: skill-smith
+    authors:
+      - alias: DaizeDong
+    version: "0.2.0"
+    license: MIT
+    repository-code: "https://github.com/DaizeDong/skill-smith"
+    url: "https://github.com/DaizeDong/skill-smith"

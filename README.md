@@ -6,6 +6,7 @@ Draft cited answers to product questions from public documentation, with path an
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20CN-blue?style=flat)](#languages)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.2-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -147,6 +148,10 @@ requires `schedule-reminder`. Runtime writes resolve the PRIVATE companion and r
 destination outside a Git worktree or inside the tool repository, with no in-repo fallback.
 These are path checks only; PRIVATE publication is enforced by commit-time hooks.
 No OS sandbox is installed.
+
+## Acknowledgements and Citation
+
+Built with [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0. The scaffold and conformance checks come from skill-smith (MIT); auto-support keeps its own [LICENSE](LICENSE). To cite auto-support, use [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).
 
 ## Languages
 

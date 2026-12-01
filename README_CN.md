@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%2F%20CN-blue?style=flat)](#语言)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.1.2-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -120,6 +121,10 @@ python skills/auto-support/scripts/answer_pipeline.py --policy ../auto-support-c
 和真实投递需要单独验证；单元测试通过不会自动开启发布。提醒桥接依赖 `schedule-reminder`。
 写运行记录前会解析 PRIVATE 伴生仓，目标不在 Git 工作树内或落在工具仓内都会被拒绝，不会回退到工具仓。
 这些只是路径检查；伴生仓是否 PRIVATE 由提交期钩子把关。本技能不安装 OS 沙箱。
+
+## 致谢与引用
+
+本仓库用 [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0 构建。脚手架和规范检查来自 skill-smith（MIT）；auto-support 使用自己的 [LICENSE](LICENSE)。引用 auto-support 请用 [CITATION.cff](CITATION.cff)（GitHub 上的 "Cite this repository"）。
 
 ## 语言
 

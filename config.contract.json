@@ -5,13 +5,11 @@
   "rationale": "Runtime behavior consumes a selected PRIVATE product configuration and validates capability-specific readiness.",
   "documentation": [
     "README.md",
-    "README_CN.md",
-    "CONFIG.md",
-    "DATA.md"
+    "skills/auto-support/reference/config.md"
   ],
   "settings": {
-    "schema_document": "CONFIG.md",
-    "discovery_document": "CONFIG.md",
+    "schema_document": "skills/auto-support/reference/config.md",
+    "discovery_document": "skills/auto-support/reference/config.md",
     "environment": "AUTO_SUPPORT_CONFIG",
     "aliases": [
       "AUTO_SUPPORT_DATA_DIR"
@@ -31,14 +29,14 @@
       "policy.product_slug"
     ],
     "initializer": {
-      "path": "scripts/init_config.py",
+      "path": "skills/auto-support/scripts/init_config.py",
       "args": [
         "--out",
         "{output}"
       ]
     },
     "doctor": {
-      "path": "scripts/verify_config.py",
+      "path": "skills/auto-support/scripts/verify_config.py",
       "args": []
     }
   }

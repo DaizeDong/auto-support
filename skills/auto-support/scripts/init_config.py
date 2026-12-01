@@ -31,7 +31,7 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/auto-support/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import policy as P
 
 ENV_VAR = "AUTO_SUPPORT_CONFIG"
@@ -162,7 +162,7 @@ def main():
     if not selected:
         ap.error(NO_COMPANION)
     out = os.path.abspath(os.path.expanduser(selected))
-    if Path(out).resolve().is_relative_to(Path(__file__).resolve().parents[1]):
+    if Path(out).resolve().is_relative_to(Path(__file__).resolve().parents[3]):
         ap.error("--out must be outside the public tool repository")
     prod = os.path.join(out, "products", slug)
     # Resolve existing links before creating anything so a product link cannot escape --out.
@@ -209,7 +209,7 @@ def main():
     print("     Draft mode requires no Discord credentials. Version real records only in a PRIVATE companion.")
     print("  2) export %s=%s   (or use the default path)" % (ENV_VAR, out))
     print("     export AUTO_SUPPORT_POLICY=%s" % os.path.join(prod, "policy.json"))
-    print("  3) python scripts/verify_config.py --config-dir <config-dir>   # draft readiness")
+    print("  3) python skills/auto-support/scripts/verify_config.py --config-dir <config-dir>   # draft readiness")
     print("  4) python skills/auto-support/scripts/answer_pipeline.py --policy <policy.json> --query <question>")
     return 0
 

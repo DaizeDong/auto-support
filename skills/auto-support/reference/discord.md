@@ -50,5 +50,5 @@ Do not bypass the policy to make the integration work.
 Hook exit 0 only lets the request continue through host permissions. The selected relay still
 requires the normal permission prompt as well as the human approval described above. Verify
 that the host discovers the installed hook, dispatches it for the selected tool, and blocks
-unapproved tools before enabling delivery. Inert hook tests establish the local protocol and
-settings consistency; they do not prove native host dispatch or actual message delivery.
+unapproved tools before enabling delivery. A local hook run does not prove native host dispatch
+or actual message delivery.

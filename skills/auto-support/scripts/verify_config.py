@@ -21,7 +21,7 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/auto-support/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import policy as P
 
 ENV_VAR = "AUTO_SUPPORT_CONFIG"
@@ -72,10 +72,10 @@ def main():
         print("NOT READY: " + str(exc))
         return 1
     print("Config doctor for skill 'auto-support'")
-    print("Discovery: shared runtime companion resolver; see CONFIG.md")
+    print("Discovery: shared runtime companion resolver; see skills/auto-support/reference/config.md")
     if not cfg and not (a.policy or os.environ.get("AUTO_SUPPORT_POLICY")):
         print("  [%s] config located -> none found." % FAIL)
-        print("       Set %s=<dir> or run: python scripts/init_config.py" % ENV_VAR)
+        print("       Set %s=<dir> or run: python skills/auto-support/scripts/init_config.py" % ENV_VAR)
         return 1
     if cfg:
         print("RESOLVED: " + cfg)

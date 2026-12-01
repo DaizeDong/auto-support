@@ -4,7 +4,7 @@ Prompt instructions alone do not enforce access or output restrictions. The desi
 AWS baseline in which an LLM instructed to keep secrets leaked in 3/3 cases; a deterministic
 `PreToolUse` hook blocked 3/3 cases. This historical example motivates checks outside the model;
 it does not establish this plugin's effectiveness. Host enforcement still needs deployment
-verification; local tests cannot establish containment on an arbitrary host.
+verification; local checks cannot establish containment on an arbitrary host.
 
 ## The four gates (defense in depth, no single gate is trusted)
 
@@ -55,7 +55,7 @@ and access checks enforce both rules in this order:
   relationships add directed dependencies, and extraction takes their transitive closure before
   applying the retrieval budget. Oversized required context causes abstention. Exact binding
   proves provenance and response structure; a model can still misinterpret a relationship.
-  Synthetic test responses establish integration only. Real-model effectiveness and arbitrary
+  Real-model effectiveness and arbitrary
   implicit or external-document dependencies have not been established. Interpretations stay
   in memory and returned graphs; installed llmcall retains its private operational logging policy.
 - Whole units are scanned for secrets and injection before entering answer context. Unsafe
@@ -95,7 +95,7 @@ This check only runs when the host dispatches the hook. Verify discovery and dis
 the actual host, including a permitted public read and denied secret read, write and network
 attempts. Directly piping JSON into the script verifies its protocol, not native host dispatch.
 
-## Detection primitives (`guardrails.py`, all stdlib, all testable in CI)
+## Detection Primitives (`guardrails.py`, Stdlib Only)
 
 - **secrets:** precise regex (OpenAI/Anthropic/AWS/Stripe/GitHub/Slack/Google/Discord token+webhook/
   JWT/PEM/DB-URL/generic assignment/canary) + Shannon-entropy pass for unknown formats. Matches are

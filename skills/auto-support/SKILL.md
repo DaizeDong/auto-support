@@ -8,7 +8,22 @@ description: Answer product Discord questions from public docs only; fail-closed
 Answer product questions from selected public documents and retain matching citations.
 Path, input and output checks run in `scripts/` and the host's `permissions.deny` /
 `PreToolUse` configuration. Their coverage depends on deployment; this plugin does not
-install an operating-system sandbox. See [design rationale](../../PHILOSOPHY.md).
+install an operating-system sandbox.
+
+## Why it works this way
+
+- **The public docs are the knowledge boundary.** Answering must not grant access to the whole
+  repository, so retrieval and the host hook check every requested path and its resolved target
+  outside the model; deny wins. A prompt instruction cannot enforce this.
+- **Evidence or refusal.** The shipped CLI accepts only unchanged retrieved excerpts with matching
+  citations. That narrows coverage and phrasing but makes every answer checkable against its
+  source. Retrieval misses and uncertain scope refuse instead of answering from memory.
+- **Dispatch is stateful.** An escalation request is not a send; only a confirmed relay receipt
+  starts cooldown, and an uncertain send keeps private reconciliation state so a retry cannot
+  silently duplicate it.
+- **Claims match their evidence.** Exact source ranges prove provenance, not that a model
+  interpretation is right. Host permissions, listeners, live relay and model effectiveness need
+  checks on the real deployment before anything beyond drafting is enabled.
 
 ## When to use / when to stop
 
@@ -24,7 +39,7 @@ allowlist. When unsure, in doubt, or out of scope -> **do not answer; escalate t
 
 The plugin uses the product root's `.claude/` configuration and four enforcement layers:
 
-1. `templates/settings.json.template` -> `permissions.deny` (Read/Bash on secret paths, all
+1. `settings.json.template` -> `permissions.deny` (Read/Bash on secret paths, all
    write/network tools) + wires the hook.
 2. `scripts/pretooluse_hook.py` -> fail-closed `PreToolUse` enforcement (exit 2). Covers the
    subprocess gap `permissions.deny` misses (`python open('.env')`, `cat .env`).
@@ -41,9 +56,9 @@ deployment evidence, report draft-generation capability only.
 
 Start from one request. Resolve the named product and its saved policy. Ask one combined
 question only for a missing public-docs directory or ambiguous product; do not ask the user to
-design the workflow. On a new install, run the repository-root `scripts/init_config.py`, fill
-product.json, then run `scripts/verify_config.py`. Resolve those paths from this skill's
-canonical source directory, even when invoked from an installed alias or another working directory.
+design the workflow. On a new install, run `scripts/init_config.py`, fill product.json, then run
+`scripts/verify_config.py`, following [configuration](reference/config.md). Resolve those paths
+from this skill's directory, even when invoked from an installed alias or another working directory.
 After an interruption, reuse the selected product policy and rerun the doctor before continuing.
 
 `scripts/answer_pipeline.py` returns a cited draft, abstains with an escalation request, or
@@ -53,6 +68,7 @@ Separating large prose chapters requires installed `llmcall` to interpret the co
 allowlisted document after secret, PII and injection screening. The extractor uses its
 default judge policy and refuses when interpretation fails or remains uncertain. Source
 hashes bind the result to the document; they do not prove the model's judgment correct.
+Load [source scope](reference/source-scope.md) when a scope refusal or chapter split needs explaining.
 
 | Gate | Script | What it does | Fail-closed action |
 |---|---|---|---|
@@ -74,7 +90,7 @@ State and escalation use the existing integrations:
   A missing confirmation means `sent=null` and `reconciliation_required=true`. Keep its
   private dispatch lock and inspect the receiver before retrying; critical alerts do not bypass it.
 
-Before the first persisted turn, follow [reminder persistence setup](../../CONFIG.md#reminder-persistence-setup).
+Before the first persisted turn, follow [reminder persistence setup](reference/config.md#reminder-persistence-setup).
 It requires the installed CLI, an absolute PRIVATE database, explicit initialization and a
 successful JSON receipt. `DRAFT READY` covers draft configuration, not persistence readiness.
 
@@ -96,5 +112,6 @@ successful JSON receipt. `DRAFT READY` covers draft configuration, not persisten
 This `SKILL.md` is the only always-loaded file. Load one shard on demand:
 `reference/security-model.md` (the four gates + why guards live outside the prompt) ·
 `reference/discord.md` (min-intent listener, trigger gate, human-review reply) ·
-`reference/escalation.md` (relay + dedup) · `reference/config-schema.md` (per-product policy) ·
+`reference/escalation.md` (relay + dedup) · `reference/config.md` (setup, discovery, policy schema) ·
+`reference/source-scope.md` (document scope and chapter interpretation) ·
 `reference/redteam.md` (canary checks, AFR=100% / SCR, run before any auto-post).

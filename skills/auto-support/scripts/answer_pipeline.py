@@ -14,8 +14,6 @@ blocked-leak} — and the user only ever sees a grounded answer or one neutral r
 `generate` is injected for controlled integrations. Every accepted response must still be a
 literal retrieved excerpt; free paraphrases require a separate verified integration. The default extractor returns ONLY retrieved public snippets with
 citations. Separating large prose chapters also requires a semantic scope interpretation.
-The test suite intercepts that model transport, preserving offline execution while exercising
-the production source binding, dependency closure and answer gates.
 """
 from __future__ import annotations
 

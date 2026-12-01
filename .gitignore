@@ -28,7 +28,7 @@ claude.json
 # Composed/live settings written into a product root (this repo ships the TEMPLATE only)
 **/.claude/settings.json
 
-# Secrets gate (config-spec E6 / Mode B) — config-bearing skill: never commit user secrets, keep
+# Secrets: never commit user secrets; keep
 # only templates.
 secrets/*
 !secrets/README.md

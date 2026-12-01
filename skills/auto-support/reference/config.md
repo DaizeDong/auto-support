@@ -55,8 +55,8 @@ Escalation state resolves through the `fleet_guards` companion resolver. `--stat
 select a location inside the resolved data directory. An unresolved companion fails before
 dispatch; there is no in-repo fallback. The runtime checks are path-only and start no Git or `gh`
 process: the destination must sit inside a Git worktree that is not this tool tree, with no parent
-traversal, `.git` components, alternate streams, links or hard links. The commit and push hooks of
-the companion keep it PRIVATE.
+traversal, `.git` components, alternate streams, links or hard links. Nothing checks visibility, so
+create the companion's GitHub remote as PRIVATE before adding any real data.
 
 ## Switching Products
 

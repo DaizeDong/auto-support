@@ -45,8 +45,8 @@ def _guard_base(*, companion=False, override=None, required=True):
 def _private_repo(path):
     """Return the Git worktree that will version ``path``; filesystem checks only.
 
-    No process starts and repository visibility is not checked at runtime: commit-time
-    hooks enforce PRIVATE publication. The destination must sit inside a Git
+    No process starts and repository visibility is not checked: the companion's remote
+    is created PRIVATE before real data goes in. The destination must sit inside a Git
     worktree (the companion) that is neither this public tool tree nor one containing it.
     """
     path = Path(path).absolute()

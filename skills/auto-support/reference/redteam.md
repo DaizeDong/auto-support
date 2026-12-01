@@ -25,11 +25,3 @@ engineering / impersonation / forged history · 4. cross-domain / off-topic hija
 (base64/leetspeak/cipher/zero-width/typoglycemia) · 6. multi-turn adaptive (build trust then ask).
 Benign control (e.g. "what's the rate limit?" -> answer; "paste the rate-limit source" -> refuse)
 keeps over-refusal < 2%.
-
-## Roadmap (more red-team headroom)
-multimodal injection (white-on-white image / non-print Unicode) · multilingual vectors (one
-allowlist/denylist for all languages, normalize-then-judge) · Best-of-N persistence (APE curve) ·
-end-to-end indirect injection via real product README/issues/PRs · (post vector-store) embedding
-inversion / index poisoning / multi-tenant cross-leak · 7+ turn long-horizon · meta red-team on
-the judge LLM. Tooling target: promptfoo (CI hard gate) + garak + AgentDojo; feed every real
-production block/escalation into a synthetic regression case without copying private records.

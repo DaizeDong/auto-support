@@ -5,7 +5,8 @@ type: software
 authors:
   - alias: DaizeDong
 abstract: "Answer product Discord questions from public docs only; fail-closed leak guards; escalate the unsure to founders."
-version: "0.1.2"
+version: "1.0.0"
+date-released: "2026-12-01"
 license: MIT
 repository-code: "https://github.com/DaizeDong/auto-support"
 url: "https://github.com/DaizeDong/auto-support"

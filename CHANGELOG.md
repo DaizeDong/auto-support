@@ -2,37 +2,22 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-01
+
+Changes since `27c0aca`; earlier history is in git.
 
 ### Changed
-- The guards and style submodules are gone. Companion discovery imports the installed `fleet_guards` package (`companion_resolver(source_root=...)`); a missing package is an error that names `pip install -e "$(git config --get fleet.guards)"`. The tracked `.githooks/` shims run the local fleet-guards and fleet-style checkouts named by `git config fleet.guards` and `fleet.style`, and the gate and fleet-sync workflows were removed.
+- Drafts contain only unchanged retrieved excerpts with matching citations, including output from a custom generator.
+- Retrieval keeps document preambles and explicit same-document references, and splits large prose chapters only after an exhaustive `llmcall` interpretation bound to the source; a missing or uncertain interpretation refuses.
+- Escalation separates a request from a confirmed relay receipt. Only a confirmed send starts cooldown; an uncertain send returns `sent=null` with `reconciliation_required=true` and keeps its dispatch lock, blocking every retry including critical alerts.
+- Runtime state and the reminder database resolve through the `fleet_guards` companion resolver and must sit inside a Git worktree outside this repository, with no in-repo fallback. Links, hard links and unsafe path components are refused.
+- The reminder bridge requires an explicitly initialized database selected by `--db` or `SCHEDULE_DB_PATH`.
+- `init_config.py` and `verify_config.py` live in `skills/auto-support/scripts/`; the doctor also validates `registry.json` and `product.json` and rejects a policy from another companion.
+- Piped JSON input is decoded as UTF-8 with an optional BOM.
 
 ### Removed
-- The `AUTO_SUPPORT_STATE_DIR` and `AUTO_SUPPORT_CONFIG_DIR` aliases. State lives at `escalation_state.json` in the selected data directory unless `--state-path` names another file there, and the companion is selected only by `AUTO_SUPPORT_DATA_DIR`, `AUTO_SUPPORT_CONFIG` or the sibling.
-- The test suite, its mock-project fixtures and the CI test workflow; confirmed-working features keep no tests.
-- Runtime PRIVATE proof. `runtime_data.py` no longer runs Git or `gh`: the live visibility query, Guards `prove_private_companion`, `storage_contract.authorize_artifact_write` admission, ignore-status and HEAD checks are gone. Writes resolve the companion, refuse destinations outside a Git worktree or inside the tool tree, and still reject links, hard links and unsafe components; there is no in-repo fallback. Commit-time hooks and CI keep enforcing PRIVATE publication. Proof-only tests and fixtures were removed.
-
-### Fixed
-- The live PRIVATE visibility check no longer depends on which gh account is active: it asks through the pinned guards kit's `query_github_visibility`, which tries the owner's stored account, every other stored account, then gh's default, and never switches the active account. Before, an active account that could not see the companion made every proof fail closed. Only PRIVATE is accepted.
-
-### Storage review threshold
-- Set a 64 MiB companion working-data review threshold. Required observations and
-  recovery state stay protected when the threshold is exceeded.
-
-### Changed
-- Declare exact companion metadata and delivery coordination paths, and keep
-  legacy incident recovery obligations separate from current runtime state.
-- Resolve public-document scope with exact source binding and installed `llmcall` interpretation for large prose sections; uncertain interpretation produces refusal.
-- Keep unchanged retrieved excerpts and matching citations as the shipped draft contract, including custom generators.
-- Require committed PRIVATE companion storage, current visibility evidence and version-control-eligible runtime targets before persistence or dispatch.
-- Preserve reconciliation state after uncertain sends; distinguish escalation requests from confirmed relay receipts and cooldown.
-- Require explicit scheduler database initialization before enabling turn persistence.
-- Replace the placeholder roadmap, consolidate configuration and persistence setup in CONFIG.md, and align README, skill and security guidance with tested deployment boundaries.
-
-### Fixed
-- Share doctor/runtime companion discovery, reject a policy from another selected root, and authorize escalation artifacts before writes.
-- Declare versioned incident records, clarify dispatcher policy limits and supported SSH aliases, and ignore ordinary suffix environment files.
-- Decode piped JSON as UTF-8 with optional BOM for Windows command-line input.
+- The `AUTO_SUPPORT_STATE_DIR` and `AUTO_SUPPORT_CONFIG_DIR` aliases. The companion is selected by `--config-dir`, `AUTO_SUPPORT_DATA_DIR`, `AUTO_SUPPORT_CONFIG` or the sibling `auto-support-config`.
+- The `~/.auto-support-config` default; `init_config.py` needs `--out` or a discovered companion.
 
 ## [0.1.2] - 2026-07-06
 ### Security (leak-critical, from adversarial review that leaked end-to-end)

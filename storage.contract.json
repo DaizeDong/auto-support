@@ -137,7 +137,7 @@
       "artifact_id": "inventory",
       "path_pattern": "products/*/confidential-inventory.md",
       "purpose": "Private asset inventory used to review the effective deny policy.",
-      "schema": "skills/auto-support/reference/config-schema.md.",
+      "schema": "skills/auto-support/reference/config.md.",
       "producer": "Companion maintainer.",
       "consumer_or_final_deliverable": "Policy review for the matching product.",
       "rebuild_or_restore": "Restore its selected private version.",

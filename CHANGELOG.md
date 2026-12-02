@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.0.1] - 2026-12-02
+
+### Added
+- PHILOSOPHY.md states what the skill optimizes for, what it refuses to trade away, and the alternative each guard rejects; SKILL.md links it from its rules.
+- DATA.md explains where companion state lands, how long each kind of record is kept, and what must be confirmed before removing locks or state.
+- The initial design record lists the research and the guard designs rejected at the start.
+
 ## [1.0.0] - 2026-12-01
 
 Changes since `27c0aca`; earlier history is in git.

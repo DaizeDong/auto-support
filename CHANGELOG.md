@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.1] - 2026-12-02
+
+### Fixed
+- The storage contract names the migration module by its repository path, so the companion status row points at the right file.
+
 ## [2.0.0] - 2026-12-02
 
 ### Changed

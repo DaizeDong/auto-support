@@ -86,7 +86,7 @@
       "path_pattern": "data/product-status/*.json",
       "purpose": "Operator status of one product: rollout status, whether credentials were captured and whether the red-team checks passed on the real product.",
       "schema": "JSON object: status (string), secrets_captured (boolean), redteam_passed_on_real_product (boolean)",
-      "producer": "config/migrations/0001_from_legacy.py from the legacy registry, then the operator",
+      "producer": "skills/auto-support/config/migrations/0001_from_legacy.py from the legacy registry, then the operator",
       "consumer_or_final_deliverable": "Operator review before enabling any mode beyond drafting",
       "rebuild_or_restore": "Restore from the companion history.",
       "retention_rule": {

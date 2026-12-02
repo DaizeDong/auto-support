@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.0] - 2026-12-02
+
+### Changed
+- Configuration is defined in `config.schema.json` (schema 1) and documented in the generated CONFIG.md. Each product is one `config/products/<slug>.json` with its documentation root, allow and deny lists, thresholds, reply mode and optional escalation and Discord groups; `config/settings.json` names the selected product.
+- The draft CLI, `retrieval.py` and `verify_config.py` select a product with `--product`, `AUTO_SUPPORT_PRODUCT` or the sole configured product, and take `--config-dir`. The hook applies a product while `AUTO_SUPPORT_PRODUCT` is set.
+- `verify_config.py` reports draft readiness on top of the loader; `config_cli.py doctor` reports the whole companion.
+- Secret references use `env:NAME` or `artifact:<id>#KEY` instead of `@secret:` pointers.
+
+### Added
+- `config_cli.py` with `where`, `init`, `set`, `unset`, `show`, `doctor` and `migrate`, and the read-only loader `skill_config.py`.
+- Migration 0001 converts a legacy companion: policy and product files merge into the product document, matching allow and deny text exports and the registry are consumed, `@secret:` pointers become `env:` references, and status flags move to `data/product-status/<slug>.json`.
+- README badges for version, license and config schema.
+
+### Removed
+- `init_config.py`, `config.contract.json`, `reference/config.md`, the `--policy` flag and the `AUTO_SUPPORT_POLICY` variable, which every entry point now refuses.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added

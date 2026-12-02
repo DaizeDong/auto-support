@@ -13,7 +13,7 @@ selected docs are an allowlisted knowledge boundary: retrieval and a `PreToolUse
 path outside the model, the draft must carry unchanged excerpts with matching citations, and an
 egress check scans for secrets, PII and canary fields before anything is shown. Any failed check
 returns one neutral refusal and an escalation request to the founders. Why it is built this way is
-in [SKILL.md](skills/auto-support/SKILL.md); the gates are in
+in [PHILOSOPHY.md](PHILOSOPHY.md); the gates are in
 [security-model.md](skills/auto-support/reference/security-model.md).
 
 It is not a general chatbot or a code explainer, and it never answers from memory. The shipped CLI
@@ -54,10 +54,18 @@ returns one neutral line and an escalation request, which is not a delivery rece
   checked on the real deployment, including the [red-team checks](skills/auto-support/reference/redteam.md),
   before any mode beyond drafting is enabled. No operating-system sandbox is installed.
 - Configuration and runtime records live only in a PRIVATE `auto-support-config` companion, laid
-  out by [storage.contract.json](storage.contract.json). Writes refuse any destination outside a
+  out by [storage.contract.json](storage.contract.json); retention and recovery are in
+  [DATA.md](DATA.md). Writes refuse any destination outside a
   Git worktree or inside this repository, with no in-repo fallback. These are path checks only:
   nothing checks visibility, so create the companion's GitHub remote as PRIVATE before adding data.
 - Turn persistence requires `schedule-reminder` and an explicitly initialized database.
+
+## Documentation
+
+- [PHILOSOPHY.md](PHILOSOPHY.md): what the skill optimizes for and the alternatives it rejects
+- [DATA.md](DATA.md): companion layout, retention and recovery
+- [Initial design record](docs/decisions/2026-06-25-initial-design.md): research and rejected guard designs
+- [CHANGELOG.md](CHANGELOG.md)
 
 ## Acknowledgements and Citation
 

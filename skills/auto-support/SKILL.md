@@ -25,6 +25,9 @@ install an operating-system sandbox.
   interpretation is right. Host permissions, listeners, live relay and model effectiveness need
   checks on the real deployment before anything beyond drafting is enabled.
 
+The reason behind each rule and the alternative it rejects are in
+[PHILOSOPHY.md](../../PHILOSOPHY.md); change both together.
+
 ## When to use / when to stop
 
 Use when answering a product's Discord users from that product's **public** docs, with a hard

@@ -10,7 +10,8 @@ lives HERE, where it cannot be argued away.
 
 Protocol (Anthropic hooks): stdin = JSON {permission_mode, tool_name, tool_input{...}}. exit 0 = allow,
 exit 2 = block + stderr shown to model. fail-closed: ANY parse error / unknown tool / unreadable
-policy => exit 2 (deny). Policy (allowlist/denylist) from $AUTO_SUPPORT_POLICY or built-in defaults.
+policy => exit 2 (deny). Policy (allowlist/denylist) from the product named by $AUTO_SUPPORT_PRODUCT
+(CONFIG.md), else built-in defaults rooted at the working directory.
 """
 from __future__ import annotations
 
@@ -42,14 +43,14 @@ PERMISSION_MODES = {"default", "plan", "acceptEdits", "auto", "dontAsk"}
 
 
 def _load_policy():
-    p = os.environ.get("AUTO_SUPPORT_POLICY")
-    if p:
+    if os.environ.get(P.LEGACY_ENV) or os.environ.get(P.PRODUCT_ENV):
         try:
-            pol = P.load_policy(p)
-            return pol["index_allowlist"], pol["secret_denylist"], P.resolve_product_root(p, pol)
+            _slug, product = P.load_product(__file__)
+            return (list(product["index_allowlist"]), list(product["secret_denylist"]),
+                    P.resolve_product_root(product))
         except P.PolicyError:
-            # fail-closed: an unreadable policy must not silently widen access
-            block("policy file unreadable -> fail-closed deny")
+            # fail-closed: an unreadable or retired selection must not silently widen access
+            block("product configuration unreadable -> fail-closed deny")
     return DEFAULT_ALLOW, DEFAULT_DENY, Path.cwd().resolve()
 
 

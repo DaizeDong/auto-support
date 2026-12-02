@@ -3,8 +3,13 @@
 Draft cited answers to product questions from public documentation, with path and content checks
 outside the model and escalation requests for anything the docs cannot support.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 ## What It Is
 
@@ -31,14 +36,15 @@ Companion discovery uses the `fleet_guards` package: clone
 `pip install -e "$(git config --get fleet.guards)"`. In a source checkout, also run
 `git config core.hooksPath .githooks`.
 
-Setup, discovery order, the policy schema and switching products are in
-[config.md](skills/auto-support/reference/config.md). In short:
+Every setting, its default and the setup commands are in [CONFIG.md](CONFIG.md), generated from
+[config.schema.json](config.schema.json). Configuration needs `jsonschema>=4.17`. In short, with an
+empty PRIVATE clone as the companion:
 
 ```bash
-python skills/auto-support/scripts/init_config.py --slug example --out ../auto-support-config
-# set product_root in products/example/product.json, then:
+python skills/auto-support/scripts/config_cli.py init --config-dir ../auto-support-config
+python skills/auto-support/scripts/config_cli.py set products:example /product_root /srv/acmecorp/public-docs --config-dir ../auto-support-config
 python skills/auto-support/scripts/verify_config.py --config-dir ../auto-support-config
-python skills/auto-support/scripts/answer_pipeline.py --policy ../auto-support-config/products/example/policy.json --query "How do I install the SDK?"
+python skills/auto-support/scripts/answer_pipeline.py --config-dir ../auto-support-config --query "How do I install the SDK?"
 ```
 
 A passing turn returns a draft citing its source, such as `usage.md:1`; a blocked or unsure turn
@@ -62,6 +68,8 @@ returns one neutral line and an escalation request, which is not a delivery rece
 
 ## Documentation
 
+- [CONFIG.md](CONFIG.md)
+- [CONFIG.md](CONFIG.md): every setting, its default, product selection and migrating a legacy companion
 - [PHILOSOPHY.md](PHILOSOPHY.md): what the skill optimizes for and the alternatives it rejects
 - [DATA.md](DATA.md): companion layout, retention and recovery
 - [Initial design record](docs/decisions/2026-06-25-initial-design.md): research and rejected guard designs

@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:auto-support",
+  "title": "Auto-Support Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["settings"],
+  "properties": {
+    "settings": {"$ref": "#/$defs/settings"},
+    "products": {
+      "type": "object",
+      "description": "One document per supported product, keyed by its kebab-case slug. Products never share a document or read each other's files.",
+      "additionalProperties": {"$ref": "#/$defs/product"}
+    }
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "auto-support",
+    "discovery": {"env": "AUTO_SUPPORT_CONFIG", "sibling": "auto-support-config"},
+    "documents": {
+      "settings": {"artifact": "config-settings"},
+      "products": {"artifact": "config-products"}
+    },
+    "env": {
+      "AUTO_SUPPORT_NOTIFIER": {"type": "string", "description": "Local notifier script escalate.py runs when neither --relay-cmd nor --webhook is given; default ~/.local/notifier.py."},
+      "AUTO_SUPPORT_MCP_ALLOW": {"type": "string", "description": "Comma-separated exact MCP tool names the PreToolUse hook passes on to the host permission prompt; every other MCP tool is blocked."},
+      "AUTO_SUPPORT_REMINDER_PY": {"type": "string", "description": "The installed schedule-reminder CLI that reminder_bridge.py calls; default ~/.local/reminder.py."},
+      "SCHEDULE_DB_PATH": {"type": "string", "description": "Absolute reminder database inside the PRIVATE companion worktree; reminder_bridge.py --db overrides it."},
+      "SCHEDULE_RELAY_PY": {"type": "string", "description": "Relay script escalate.py uses to send a confirmed alert through the schedule-reminder relay."}
+    },
+    "checks": ["skills/auto-support/scripts/policy.py:check_bands"],
+    "commands": {"cli": "skills/auto-support/scripts/config_cli.py"}
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Choices that apply across products.",
+      "properties": {
+        "product": {
+          "type": ["string", "null"], "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "default": null, "x-scope": "per-user",
+          "x-env": "AUTO_SUPPORT_PRODUCT", "x-cli": "--product", "examples": ["acmecorp"],
+          "description": "Which product the draft CLI, retrieval and the hook answer for; null selects the sole configured product, and several products then need a name.",
+          "x-doc": "The PreToolUse hook applies a product only when AUTO_SUPPORT_PRODUCT is set; without it the hook keeps its built-in project-layout boundary rooted at the working directory. The retired AUTO_SUPPORT_POLICY variable is refused wherever it is still set."
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_root", "confidence"],
+      "description": "One product's knowledge boundary, thresholds and delivery integration.",
+      "properties": {
+        "product_root": {
+          "type": ["string", "null"], "minLength": 1, "x-scope": "per-machine", "x-path": "external",
+          "examples": ["/srv/acmecorp/public-docs"],
+          "description": "Absolute directory of the product's public documentation; null while it is not available on this machine, and every draft for the product then refuses."
+        },
+        "index_allowlist": {
+          "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+          "default": ["README*", "docs/**", "public-faq/**", "CHANGELOG*", "examples/**", "**/*.example"],
+          "description": "Path globs, relative to product_root, that may enter answer context; everything else is denied.",
+          "x-doc": "Retrieval and the hook read only this list; there is no separate text export to keep in sync."
+        },
+        "secret_denylist": {
+          "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+          "default": ["**/.env", "**/.env.*", "*.pem", "*.key", "id_rsa", "secrets/**", "credentials/**", "vault/**",
+                      "src/**", "internal/**", "proprietary/**", "algorithms/**", "**/customer_data/**", "**/*.pii.*",
+                      "**/CLAUDE.md", ".git/**"],
+          "description": "Path globs never read, indexed or quoted; a match wins over the allowlist."
+        },
+        "confidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Grounding thresholds, each from 0 to 1; high_band must be at least both minima.",
+          "properties": {
+            "retrieval_min": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.7, "x-scope": "shared",
+                              "description": "Lowest retrieval confidence that may produce a draft."},
+            "faithfulness_min": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.7, "x-scope": "shared",
+                                 "description": "Lowest faithfulness of the draft to its excerpts that may produce a draft."},
+            "high_band": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.9, "x-scope": "shared",
+                          "description": "Confidence at or above which a draft is reported in the high band."}
+          }
+        },
+        "reply_mode": {
+          "type": "string", "enum": ["draft_human_review", "relay_only", "auto_post"], "default": "draft_human_review",
+          "x-scope": "shared",
+          "description": "How a delivery integration may use drafts; the shipped CLI always returns a draft whatever this says."
+        },
+        "escalation": {
+          "type": "object",
+          "x-optional": true,
+          "additionalProperties": false,
+          "required": ["founder_channel", "relay_cmd", "severity_routing"],
+          "description": "Founder paging for a separately provisioned delivery integration; off while absent. escalate.py takes its relay, webhook and window from its own flags and env, so an adapter maps these values onto them.",
+          "properties": {
+            "founder_channel": {"$ref": "#/$defs/secret_ref", "x-scope": "secret", "examples": ["env:ACMECORP_REVIEW_CHANNEL_ID"],
+                                "description": "Where escalations and drafts for review are posted."},
+            "relay_cmd": {"type": "string", "minLength": 1, "x-scope": "per-machine", "x-path": "external",
+                          "examples": ["/opt/acmecorp/notifier.py"],
+                          "description": "Notifier script the adapter passes to escalate.py --relay-cmd."},
+            "dedup_window_sec": {"type": "integer", "minimum": 1, "default": 14400, "x-scope": "shared",
+                                 "description": "Cooldown in seconds before the same topic, user and intent pages again."},
+            "group_wait_sec": {"type": "integer", "minimum": 0, "default": 30, "x-scope": "shared",
+                               "description": "Seconds the adapter waits to group related escalations into one page."},
+            "critical_topics": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+                                "default": ["suspected_leak", "credential_hit", "injection"],
+                                "description": "Topics that always page, regardless of cooldown."},
+            "severity_routing": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Which escalation triggers page as critical and which are rate-limited as low.",
+              "properties": {
+                "critical": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+                             "default": ["suspected_leak", "credential_hit", "injection", "pii_hit", "canary"],
+                             "description": "Triggers routed as critical."},
+                "low": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+                        "default": ["low_confidence", "no_evidence", "unclear"],
+                        "description": "Triggers routed as low and rate-limited."}
+              }
+            },
+            "webhook": {
+              "type": "object",
+              "x-optional": true,
+              "additionalProperties": false,
+              "required": ["url"],
+              "description": "A webhook that replaces the relay command for this product; off while absent.",
+              "properties": {
+                "url": {"$ref": "#/$defs/secret_ref", "x-scope": "secret", "examples": ["env:ACMECORP_RELAY_WEBHOOK_URL"],
+                        "description": "The webhook address the adapter passes to escalate.py --webhook."}
+              }
+            }
+          }
+        },
+        "discord": {
+          "type": "object",
+          "x-optional": true,
+          "additionalProperties": false,
+          "required": ["guild_id", "support_channels", "approver_user_ids"],
+          "description": "The Discord listener of a separately provisioned delivery integration; off while absent. No listener ships with this skill.",
+          "properties": {
+            "guild_id": {"type": "string", "pattern": "^[0-9]+$", "x-scope": "shared", "examples": ["100000000000000001"],
+                         "description": "The product's Discord server."},
+            "support_channels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/secret_ref"}, "x-scope": "shared",
+                                 "examples": [["env:ACMECORP_SUPPORT_CHANNEL_IDS"]],
+                                 "description": "Secret references naming the channels the listener answers in."},
+            "approver_user_ids": {"type": "array", "items": {"$ref": "#/$defs/secret_ref"}, "x-scope": "shared",
+                                  "examples": [["env:ACMECORP_FOUNDER_USER_ID"]],
+                                  "description": "Secret references naming the users who may approve a draft for posting."},
+            "intents": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}, "x-scope": "shared",
+                        "default": ["Guilds", "GuildMessages"],
+                        "description": "Gateway intents the listener requests."},
+            "trigger": {"type": "array", "uniqueItems": true, "minItems": 1,
+                        "items": {"type": "string", "enum": ["mention", "reply", "support_channel"]}, "x-scope": "shared",
+                        "default": ["mention", "reply", "support_channel"],
+                        "description": "Which messages the listener treats as questions."}
+          }
+        }
+      }
+    },
+    "secret_ref": {
+      "type": "string",
+      "pattern": "^(env:[A-Z][A-Z0-9_]*|artifact:[a-z0-9]+([-_][a-z0-9]+)*(#[A-Za-z0-9_.-]+)?)$",
+      "description": "A reference to a secret, never its value: env:NAME, injected by the launcher that loads the product's secrets/<slug>.discord.env, or artifact:<id>#KEY."
+    }
+  }
+}

@@ -2,13 +2,12 @@
 
 Real configuration and runtime records live only in a PRIVATE, versioned `auto-support-config`
 companion. [storage.contract.json](storage.contract.json) is the home of its layout: every path,
-relative to the companion worktree root, with its producer, consumer and retention class. Policy
-fields, product selection and first-time setup are in
-[reference/config.md](skills/auto-support/reference/config.md).
+relative to the companion worktree root, with its producer, consumer and retention class. Every
+setting, product selection and first-time setup are in [CONFIG.md](CONFIG.md).
 
 ## Initializing
 
-`init_config.py` creates the companion (see the configuration reference). Create its GitHub remote
+`config_cli.py init` stamps an empty companion (see [CONFIG.md](CONFIG.md)). Create its GitHub remote
 as PRIVATE before adding real data: the runtime checks are path-only and never check repository
 visibility. Discovery uses the installed `fleet_guards` package; without it, every write stops with
 the install command.
@@ -33,12 +32,14 @@ credentials.
   delivery safe to retry.
 - **Lock and staging files.** Confirm the writer has stopped and the commit outcome is known before
   removing either.
-- **Configuration.** `registry.json` and each current product's `product.json` and `policy.json`
-  are core; the JSON policy is the enforcement input. The allow and deny text exports and blank
-  inventory templates are rebuildable. Keep a real `confidential-inventory.md` only while someone
-  uses it to review the deny policy.
-- **Credentials.** Policy holds `@secret:...` references only. Credential files under `secrets/`
-  are gitignored in the companion and backed up separately; a saved reference provisions nothing.
+- **Configuration.** `.skill-config.json`, `config/settings.json` and each current product's
+  `config/products/<slug>.json` are core; the product document is the enforcement input. Keep an
+  `inventory/<slug>.md` only while someone uses it to review the deny policy.
+- **Product status.** `data/product-status/<slug>.json` records rollout status and whether
+  credentials were captured and the red-team checks passed; it is evidence, never configuration.
+- **Credentials.** Product documents hold `env:` or `artifact:` references only. Credential files
+  under `secrets/` are gitignored in the companion and backed up separately; a saved reference
+  provisions nothing.
 - **Incidents.** `runbooks/incident-response.md` stays until a reviewed replacement covers its
   recovery duties and open incidents and deliveries are closed. An operator following it may
   append `metrics/<slug>/incidents.jsonl` (schema version 1: `incident_id`, `ts`, `product_slug`,

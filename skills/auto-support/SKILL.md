@@ -59,8 +59,9 @@ deployment evidence, report draft-generation capability only.
 
 Start from one request. Resolve the named product and its saved policy. Ask one combined
 question only for a missing public-docs directory or ambiguous product; do not ask the user to
-design the workflow. On a new install, run `scripts/init_config.py`, fill product.json, then run
-`scripts/verify_config.py`, following [configuration](reference/config.md). Resolve those paths
+design the workflow. On a new install, run `scripts/config_cli.py init`, set the product's
+`product_root`, then run `scripts/verify_config.py`; read [CONFIG.md](../../CONFIG.md) for setup,
+product selection, a legacy companion or any setting. Resolve those paths
 from this skill's directory, even when invoked from an installed alias or another working directory.
 After an interruption, reuse the selected product policy and rerun the doctor before continuing.
 
@@ -93,7 +94,7 @@ State and escalation use the existing integrations:
   A missing confirmation means `sent=null` and `reconciliation_required=true`. Keep its
   private dispatch lock and inspect the receiver before retrying; critical alerts do not bypass it.
 
-Before the first persisted turn, follow [reminder persistence setup](reference/config.md#reminder-persistence-setup).
+Before the first persisted turn, follow [reminder persistence setup](../../CONFIG.md#reminder-persistence-setup).
 It requires the installed CLI, an absolute PRIVATE database, explicit initialization and a
 successful JSON receipt. `DRAFT READY` covers draft configuration, not persistence readiness.
 
@@ -115,6 +116,6 @@ successful JSON receipt. `DRAFT READY` covers draft configuration, not persisten
 This `SKILL.md` is the only always-loaded file. Load one shard on demand:
 `reference/security-model.md` (the four gates + why guards live outside the prompt) ·
 `reference/discord.md` (min-intent listener, trigger gate, human-review reply) ·
-`reference/escalation.md` (relay + dedup) · `reference/config.md` (setup, discovery, policy schema) ·
+`reference/escalation.md` (relay + dedup) · `CONFIG.md` at the repository root (setup, product selection, every setting) ·
 `reference/source-scope.md` (document scope and chapter interpretation) ·
 `reference/redteam.md` (canary checks, AFR=100% / SCR, run before any auto-post).

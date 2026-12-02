@@ -6,66 +6,105 @@
     {
       "artifact_id": "readme",
       "path_pattern": "README.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Companion overview: badges, the declared configuration, layout and tasks, then hand-written notes.",
+      "schema": "Markdown with generated blocks from skill-smith companion_readme.py",
+      "producer": "skill-smith companion_readme.py, then the companion maintainer below the generated blocks",
+      "consumer_or_final_deliverable": "The owner restoring or reviewing the companion",
+      "rebuild_or_restore": "Regenerate with companion_readme.py; restore hand-written notes from history.",
       "retention_rule": {
         "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
+        "rule": "Keep the current rendering; regenerate after every migration commit."
       }
     },
     {
       "artifact_id": "exclusions",
       "path_pattern": ".gitignore",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
+      "purpose": "Keep credentials, caches and editor files out of git.",
+      "schema": "Git ignore syntax",
+      "producer": "skills/auto-support/scripts/config_cli.py init, then the companion maintainer",
+      "consumer_or_final_deliverable": "Git",
+      "rebuild_or_restore": "Restore from the companion history.",
       "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
+        "class": "core",
+        "rule": "Keep the current ignore policy; real configuration and runtime records stay versioned."
       }
     },
     {
-      "artifact_id": "registry",
-      "path_pattern": "registry.json",
-      "purpose": "Select isolated configured products.",
-      "schema": "skills/auto-support/reference/config.md; skills/auto-support/scripts/init_config.py registry schema_version 1.",
-      "producer": "skills/auto-support/scripts/init_config.py and companion maintainer.",
-      "consumer_or_final_deliverable": "skills/auto-support/scripts/verify_config.py product selection.",
-      "rebuild_or_restore": "Restore with the matching private product policies.",
+      "artifact_id": "companion-marker",
+      "path_pattern": ".companion",
+      "purpose": "Resolver identity of an initialized companion.",
+      "schema": "Single line naming auto-support",
+      "producer": "skills/auto-support/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
+      "rebuild_or_restore": "Recreate with the single line auto-support.",
       "retention_rule": {
         "class": "core",
-        "rule": "Keep while any configured product is in use or needs restoration."
+        "rule": "Keep while marker-based discovery is used; an origin ending in auto-support-config also proves the companion."
       }
     },
     {
-      "artifact_id": "product",
-      "path_pattern": "products/*/product.json",
-      "purpose": "Bind one product policy to its documentation root.",
-      "schema": "skills/auto-support/reference/config.md; skills/auto-support/scripts/policy.py.",
-      "producer": "skills/auto-support/scripts/init_config.py and companion maintainer.",
-      "consumer_or_final_deliverable": "Policy loading and draft readiness checks.",
-      "rebuild_or_restore": "Restore the private configuration and update its machine path deliberately.",
+      "artifact_id": "config-stamp",
+      "path_pattern": ".skill-config.json",
+      "purpose": "Which skill and schema version the configuration follows, and the release that wrote it.",
+      "schema": "JSON object: skill, integer schema_version, release (vX.Y.Z)",
+      "producer": "skills/auto-support/scripts/config_cli.py init and migrate --apply",
+      "consumer_or_final_deliverable": "skills/auto-support/scripts/skill_config.py stamp check and the companion README badge",
+      "rebuild_or_restore": "Restore from the companion history; migrate rewrites it after a reviewed plan.",
       "retention_rule": {
         "class": "core",
-        "rule": "Keep each current product profile with its policy; remove retired profiles after all delivery and restore dependencies end."
+        "rule": "Keep while the companion holds configuration."
       }
     },
     {
-      "artifact_id": "policy",
-      "path_pattern": "products/*/policy.json",
-      "purpose": "Authoritative allow, deny, confidence and integration configuration.",
-      "schema": "skills/auto-support/scripts/policy.py: validate_policy and load_policy.",
-      "producer": "skills/auto-support/scripts/init_config.py and companion maintainer.",
-      "consumer_or_final_deliverable": "Draft CLI, read hook and separately provisioned delivery integration.",
-      "rebuild_or_restore": "Restore the selected version from private history.",
+      "artifact_id": "config-settings",
+      "path_pattern": "config/settings.json",
+      "purpose": "Choices that apply across products: overrides only, never copies of defaults.",
+      "schema": "config.schema.json#/$defs/settings",
+      "producer": "The owner through skills/auto-support/scripts/config_cli.py set, unset, init and migrate",
+      "consumer_or_final_deliverable": "skills/auto-support/scripts/skill_config.py for answer_pipeline.py, retrieval.py, pretooluse_hook.py and verify_config.py",
+      "rebuild_or_restore": "Restore from the companion history; absent, every default applies.",
       "retention_rule": {
         "class": "core",
-        "rule": "Keep the effective policy and references required by an active product or its recovery."
+        "rule": "Keep while auto-support reads configuration; a migration replaces it in place."
+      }
+    },
+    {
+      "artifact_id": "config-products",
+      "path_pattern": "config/products/*.json",
+      "purpose": "One product's documentation root, knowledge boundary, thresholds and delivery integration, keyed by slug.",
+      "schema": "config.schema.json#/$defs/product",
+      "producer": "The owner through skills/auto-support/scripts/config_cli.py set products:<slug>, unset and migrate",
+      "consumer_or_final_deliverable": "skills/auto-support/scripts/skill_config.py for answer_pipeline.py, retrieval.py, pretooluse_hook.py and verify_config.py",
+      "rebuild_or_restore": "Restore the product's version from the companion history, then set product_root for this machine.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep each product that is in use or must be restorable; remove a retired product after its delivery and recovery dependencies end."
+      }
+    },
+    {
+      "artifact_id": "product-status",
+      "path_pattern": "data/product-status/*.json",
+      "purpose": "Operator status of one product: rollout status, whether credentials were captured and whether the red-team checks passed on the real product.",
+      "schema": "JSON object: status (string), secrets_captured (boolean), redteam_passed_on_real_product (boolean)",
+      "producer": "config/migrations/0001_from_legacy.py from the legacy registry, then the operator",
+      "consumer_or_final_deliverable": "Operator review before enabling any mode beyond drafting",
+      "rebuild_or_restore": "Restore from the companion history.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the product is configured; it records evidence, never configuration."
+      }
+    },
+    {
+      "artifact_id": "inventory",
+      "path_pattern": "inventory/*.md",
+      "purpose": "Private asset inventory of one product, used to review its effective secret_denylist.",
+      "schema": "Markdown table: asset class, example path or glob, why confidential, owner; never secret values",
+      "producer": "Companion maintainer",
+      "consumer_or_final_deliverable": "Policy review for the matching product",
+      "rebuild_or_restore": "Restore its selected private version.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep only an actually maintained inventory of a current product; an empty template is not evidence."
       }
     },
     {
@@ -111,7 +150,7 @@
       "artifact_id": "credential_env",
       "path_pattern": "secrets/*.env",
       "purpose": "Credentials explicitly provisioned for a delivery integration.",
-      "schema": "skills/auto-support/reference/config.md secret references; the selected provider credential format.",
+      "schema": "NAME=value lines; the names match the product's env: references in config/products/<slug>.json (CONFIG.md).",
       "producer": "Authorized credential provisioning.",
       "consumer_or_final_deliverable": "The separately configured delivery integration.",
       "rebuild_or_restore": "Restore through the approved private credential backup or reauthorize.",
@@ -124,117 +163,13 @@
       "artifact_id": "credential_dpapi",
       "path_pattern": "secrets/*.cred",
       "purpose": "Machine-bound credentials for an explicitly configured integration.",
-      "schema": "Windows DPAPI credential encoding; skills/auto-support/reference/config.md.",
+      "schema": "Windows DPAPI credential encoding.",
       "producer": "Authorized local credential provisioning.",
       "consumer_or_final_deliverable": "The configured local credential resolver.",
       "rebuild_or_restore": "Restore on the bound machine or reauthorize on a new machine.",
       "retention_rule": {
         "class": "core",
         "rule": "Keep only credentials needed by an active integration or its approved recovery."
-      }
-    },
-    {
-      "artifact_id": "inventory",
-      "path_pattern": "products/*/confidential-inventory.md",
-      "purpose": "Private asset inventory used to review the effective deny policy.",
-      "schema": "skills/auto-support/reference/config.md.",
-      "producer": "Companion maintainer.",
-      "consumer_or_final_deliverable": "Policy review for the matching product.",
-      "rebuild_or_restore": "Restore its selected private version.",
-      "retention_rule": {
-        "class": "core",
-        "rule": "Keep only an actually maintained inventory used to review a current product; empty templates are not runtime evidence."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_0",
-      "path_pattern": "products/*/allowlist.txt",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_1",
-      "path_pattern": "products/*/denylist.txt",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_2",
-      "path_pattern": "products/*/confidential-inventory.md.template",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_3",
-      "path_pattern": "metrics/SCHEMA.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_4",
-      "path_pattern": "secrets/README.md",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_5",
-      "path_pattern": "secrets/.gitkeep",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
-      }
-    },
-    {
-      "artifact_id": "generated_reference_6",
-      "path_pattern": "secrets/*.env.template",
-      "purpose": "Companion setup metadata linking to the source contract.",
-      "schema": "skills/auto-support/scripts/init_config.py.",
-      "producer": "Companion maintainer or source initializer.",
-      "consumer_or_final_deliverable": "Companion discovery and restore instructions.",
-      "rebuild_or_restore": "Recreate from current source documentation.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Keep only the minimal current setup instructions and exclusions; replace obsolete copies."
       }
     },
     {
@@ -313,6 +248,58 @@
       "retention_rule": {
         "class": "core",
         "rule": "Keep while incidents, delivery outcomes or recorded recovery dependencies remain unresolved; retire only after explicit reviewed closure."
+      }
+    },
+    {
+      "artifact_id": "metrics-schema",
+      "path_pattern": "metrics/SCHEMA.md",
+      "purpose": "Field notes for the per-product metrics and incident ledgers.",
+      "schema": "Markdown",
+      "producer": "Companion maintainer",
+      "consumer_or_final_deliverable": "Operators reading metrics/*",
+      "rebuild_or_restore": "Restore from the companion history.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Keep one current copy that matches the ledgers."
+      }
+    },
+    {
+      "artifact_id": "secrets-readme",
+      "path_pattern": "secrets/README.md",
+      "purpose": "Where each credential comes from and how to restore it; never values.",
+      "schema": "Markdown",
+      "producer": "Companion maintainer",
+      "consumer_or_final_deliverable": "The owner provisioning or restoring credentials",
+      "rebuild_or_restore": "Restore from the companion history.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Keep one current copy."
+      }
+    },
+    {
+      "artifact_id": "secrets-keep",
+      "path_pattern": "secrets/.gitkeep",
+      "purpose": "Keeps the otherwise ignored secrets/ folder present.",
+      "schema": "Empty file",
+      "producer": "Companion maintainer",
+      "consumer_or_final_deliverable": "Git",
+      "rebuild_or_restore": "Recreate as an empty file.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Keep while secrets/ is ignored."
+      }
+    },
+    {
+      "artifact_id": "credential-templates",
+      "path_pattern": "secrets/*.env.template",
+      "purpose": "Variable names of a product's delivery credential file, without values.",
+      "schema": "One NAME= line per variable the delivery launcher injects as env",
+      "producer": "Companion maintainer",
+      "consumer_or_final_deliverable": "The owner filling secrets/<slug>.discord.env; the env names match the product's env: references",
+      "rebuild_or_restore": "Restore from the companion history.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Keep one template per product with a delivery integration."
       }
     }
   ],

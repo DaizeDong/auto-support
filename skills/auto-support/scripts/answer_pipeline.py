@@ -153,34 +153,36 @@ def handle(query: str, root: str, allowlist, denylist, *,
 
 def main():
     import argparse, json
-    ap = argparse.ArgumentParser(description="run the auto-support four-gate pipeline on one message")
-    ap.add_argument("--root", help="public product root; must match the selected policy")
+    ap = argparse.ArgumentParser(description="run the auto-support four-gate pipeline on one message",
+                                 argument_default=argparse.SUPPRESS)
     ap.add_argument("--query", required=True)
-    ap.add_argument("--policy")
-    ap.add_argument("--demo", action="store_true", help="explicitly use built-in draft defaults")
-    a = ap.parse_args()
-    selected = a.policy or os.environ.get("AUTO_SUPPORT_POLICY")
-    if a.demo and selected:
-        ap.error("--demo cannot override an explicit policy or AUTO_SUPPORT_POLICY")
+    ap.add_argument("--product", help="configured product slug (CONFIG.md settings /product)")
+    ap.add_argument("--config-dir", help="the companion root; taken on trust")
+    ap.add_argument("--root", help="public product root; must match the selected product")
+    ap.add_argument("--demo", action="store_true", help="explicitly use built-in draft defaults with --root")
+    a = vars(ap.parse_args())
     try:
-        if selected:
-            pol = P.load_policy(selected)
-            root = P.resolve_product_root(selected, pol)
-            if a.root and Path(a.root).expanduser().resolve() != root:
-                raise P.PolicyError("--root does not match the selected product policy")
-            allow, deny = pol["index_allowlist"], pol["secret_denylist"]
-            thresholds = {key: pol["confidence"][key] for key in P.DEFAULT_CONFIDENCE}
-        elif a.demo and a.root:
-            root = Path(a.root).expanduser().resolve()
+        if a.get("demo"):
+            P.refuse_legacy_env()
+            if "product" in a or os.environ.get(P.PRODUCT_ENV):
+                raise P.PolicyError("--demo cannot override a selected product")
+            if "root" not in a:
+                raise P.PolicyError("--demo needs --root <project-root>")
+            root = Path(a["root"]).expanduser().resolve()
             if not root.is_dir():
                 raise P.PolicyError("demo root directory does not exist")
             allow, deny, thresholds = P.DEFAULT_ALLOW, P.DEFAULT_DENY, P.DEFAULT_CONFIDENCE
         else:
-            ap.error("select --policy (or AUTO_SUPPORT_POLICY); use --demo --root only for a demo")
+            _slug, product = P.load_product(__file__, cli=a)
+            root = P.resolve_product_root(product)
+            if "root" in a and Path(a["root"]).expanduser().resolve() != root:
+                raise P.PolicyError("--root does not match the selected product")
+            allow, deny = list(product["index_allowlist"]), list(product["secret_denylist"])
+            thresholds = {key: product["confidence"][key] for key in P.DEFAULT_CONFIDENCE}
     except P.PolicyError as exc:
         ap.error(str(exc))
     # This command always returns a draft. Delivery modes are deployment capabilities.
-    d = handle(a.query, str(root), allow, deny, **thresholds)
+    d = handle(a["query"], str(root), allow, deny, **thresholds)
     # ASCII JSON preserves Unicode through escapes on legacy Windows consoles too.
     print(json.dumps(asdict(d), indent=2))
     return 0

@@ -1,17 +1,24 @@
-"""One policy schema for the initializer, doctor, hook, and draft CLI."""
+"""Product selection and policy helpers over the loaded configuration (CONFIG.md).
+
+The fields, their defaults and their validation live in config.schema.json; skill_config.py loads
+and validates them. This module selects one product, resolves its documentation root and holds the
+one cross-field check the schema cannot express.
+"""
 from __future__ import annotations
 
 import json
-import math
+import os
 from pathlib import Path
 import re
 
-DEFAULT_ALLOW = ["README*", "docs/**", "public-faq/**", "CHANGELOG*", "examples/**", "**/*.example"]
-DEFAULT_DENY = ["**/.env", "**/.env.*", "*.pem", "*.key", "id_rsa", "secrets/**",
-                "credentials/**", "vault/**", "src/**", "internal/**", "proprietary/**",
-                "algorithms/**", "**/customer_data/**", "**/*.pii.*", "**/CLAUDE.md", ".git/**"]
-DEFAULT_CONFIDENCE = {"retrieval_min": 0.7, "faithfulness_min": 0.7, "high_band": 0.9}
-REPLY_MODES = {"draft_human_review", "relay_only", "auto_post"}
+_SCHEMA = json.loads((Path(__file__).resolve().parents[3] / "config.schema.json").read_text(encoding="utf-8"))
+_PRODUCT = _SCHEMA["$defs"]["product"]["properties"]
+DEFAULT_ALLOW = list(_PRODUCT["index_allowlist"]["default"])
+DEFAULT_DENY = list(_PRODUCT["secret_denylist"]["default"])
+DEFAULT_CONFIDENCE = {k: v["default"] for k, v in _PRODUCT["confidence"]["properties"].items()}
+REPLY_MODES = set(_PRODUCT["reply_mode"]["enum"])
+LEGACY_ENV = "AUTO_SUPPORT_POLICY"
+PRODUCT_ENV = "AUTO_SUPPORT_PRODUCT"
 
 
 class PolicyError(ValueError):
@@ -22,64 +29,51 @@ def valid_slug(value):
     return isinstance(value, str) and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value) is not None
 
 
-def validate_policy(value):
-    if not isinstance(value, dict):
-        raise PolicyError("policy must be a JSON object")
-    required = ("schema_version", "product_slug", "product_root", "index_allowlist",
-                "secret_denylist", "confidence", "escalation", "reply_mode", "discord")
-    missing = [key for key in required if key not in value]
-    if missing:
-        raise PolicyError("policy missing required fields: " + ", ".join(missing))
-    if type(value["schema_version"]) is not int or value["schema_version"] != 1:
-        raise PolicyError("policy schema_version must be 1")
-    if not valid_slug(value["product_slug"]):
-        raise PolicyError("policy product_slug must be a kebab-case slug")
-    if not isinstance(value["product_root"], str) or not value["product_root"].strip():
-        raise PolicyError("policy product_root must be a nonempty string")
-    for key in ("index_allowlist", "secret_denylist"):
-        items = value[key]
-        if not isinstance(items, list) or not items or any(not isinstance(x, str) or not x.strip() for x in items):
-            raise PolicyError("policy " + key + " must be a nonempty list of nonempty strings")
-    conf = value["confidence"]
-    if not isinstance(conf, dict):
-        raise PolicyError("policy confidence must be an object")
-    for key in DEFAULT_CONFIDENCE:
-        n = conf.get(key)
-        if type(n) not in (int, float) or not math.isfinite(n) or not 0 <= n <= 1:
-            raise PolicyError("policy confidence." + key + " must be a number from 0 to 1")
-    if conf["high_band"] < max(conf["retrieval_min"], conf["faithfulness_min"]):
-        raise PolicyError("policy high_band must be at least both minimum thresholds")
-    if not isinstance(value["reply_mode"], str) or value["reply_mode"] not in REPLY_MODES:
-        raise PolicyError("policy reply_mode is invalid")
-    for key in ("escalation", "discord"):
-        if not isinstance(value[key], dict):
-            raise PolicyError("policy " + key + " must be an object")
-    return value
+def check_bands(view):
+    """Cross-field check (config.schema.json x-config.checks): high_band is at least both minima."""
+    out = []
+    for product in (view.get("products") or {}).values():
+        conf = product.get("confidence") or {}
+        if conf.get("high_band", 1) < max(conf.get("retrieval_min", 0), conf.get("faithfulness_min", 0)):
+            out.append("config/products/*.json /confidence/high_band: must be at least retrieval_min and faithfulness_min")
+    return out
 
 
-def load_policy(path):
+def refuse_legacy_env():
+    if os.environ.get(LEGACY_ENV):
+        raise PolicyError("%s is retired; migrate the companion (config_cli.py migrate) and select the product "
+                          "with --product or %s" % (LEGACY_ENV, PRODUCT_ENV))
+
+
+def load_product(start, cli=None, *, config_dir=None):
+    """(slug, product view) for the selected product, or raise PolicyError naming the fix."""
+    import skill_config as sc
+    refuse_legacy_env()
     try:
-        with Path(path).expanduser().open(encoding="utf-8-sig") as stream:
-            value = json.load(stream)
-    except (OSError, ValueError) as exc:
-        # Never echo policy contents, which may contain misconfigured secrets.
-        raise PolicyError("policy cannot be read as JSON (" + type(exc).__name__ + ")") from exc
-    return validate_policy(value)
+        cfg = sc.load_config(start, cli=cli, config_dir=config_dir)
+    except sc.ConfigProblem as exc:
+        raise PolicyError("%s: %s" % (type(exc).__name__, exc)) from None
+    products = cfg.collection("products")
+    slug = cfg.get("settings", "/product")
+    if slug is None:
+        if len(products) != 1:
+            raise PolicyError("%d products are configured; name one with --product or %s"
+                              % (len(products), PRODUCT_ENV))
+        slug = next(iter(products))
+    if slug not in products:
+        raise PolicyError("product %s is not configured; add config/products/%s.json" % (slug, slug))
+    return slug, products[slug]
 
 
-def resolve_product_root(policy_path, value):
-    root = value["product_root"]
-    if root == "<PRODUCT_ROOT>":
-        try:
-            product = json.loads(Path(policy_path).with_name("product.json").read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError) as exc:
-            raise PolicyError("product.json is missing or invalid") from exc
-        if not isinstance(product, dict) or product.get("slug") != value["product_slug"]:
-            raise PolicyError("product.json slug does not match the policy")
-        root = product.get("product_root")
-    if not isinstance(root, str) or not root.strip() or "<" in root or not Path(root).expanduser().is_absolute():
-        raise PolicyError("product_root must resolve to an absolute directory in product.json")
+def resolve_product_root(product):
+    """The product's documentation root as an existing absolute directory."""
+    root = product.get("product_root")
+    if root is None:
+        raise PolicyError("product_root is null: the product's public docs are not available on this machine; "
+                          "run config_cli.py set products:<slug> /product_root <absolute dir>")
+    if not Path(root).expanduser().is_absolute():
+        raise PolicyError("product_root must be an absolute directory")
     result = Path(root).expanduser().resolve()
     if not result.is_dir():
-        raise PolicyError("resolved product_root directory does not exist")
+        raise PolicyError("product_root directory does not exist")
     return result

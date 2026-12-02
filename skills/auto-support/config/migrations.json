@@ -1,0 +1,25 @@
+{
+  "transitions": [
+    {
+      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "summary": "Adopt config.schema.json: each product's policy.json and product.json become config/products/<slug>.json, @secret pointers become env: references, the allow and deny text exports and the registry are consumed, and status flags move to data/product-status",
+      "legacy_markers": ["registry.json", "products/*/policy.json"],
+      "sources": ["registry.json", "products/*/policy.json", "products/*/product.json", "products/*/allowlist.txt",
+                  "products/*/denylist.txt", "products/*/confidential-inventory.md.template"],
+      "retire": [
+        "registry.json#/schema_version", "registry.json#/spec", "registry.json#/generated", "registry.json#/mode",
+        "registry.json#/comment", "registry.json#/products/*", "registry.json#/products/*/slug",
+        "registry.json#/products/*/product_root", "registry.json#/products/*/docs_url",
+        "products/*/policy.json#/schema_version", "products/*/policy.json#/product_slug",
+        "products/*/policy.json#/product_root", "products/*/policy.json#/denylist_topics/*",
+        "products/*/policy.json#/confidence/self_consistency_samples",
+        "products/*/policy.json#/schedule_reminder/source", "products/*/policy.json#/schedule_reminder/db_path",
+        "products/*/policy.json#/escalation/founder_channel", "products/*/policy.json#/escalation/webhook",
+        "products/*/policy.json#/approver_user_ids/*", "products/*/policy.json#/discord/support_channels/*",
+        "products/*/product.json#/slug", "products/*/product.json#/product_slug", "products/*/product.json#/product_root",
+        "products/*/product.json#/display_name", "products/*/product.json#/docs_url", "products/*/product.json#/note"
+      ],
+      "legacy_env": ["AUTO_SUPPORT_POLICY"]
+    }
+  ]
+}

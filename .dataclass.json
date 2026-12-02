@@ -16,7 +16,9 @@
   "fixture": [
     "escalation_state.json.example",
     "escalation_state.json.lock.example",
-    "escalation_state.json.tmp.example"
+    "escalation_state.json.tmp.example",
+    "products.json.example",
+    "settings.json.example"
   ],
-  "_data_home": "AUTO_SUPPORT_CONFIG or AUTO_SUPPORT_DATA_DIR points to the PRIVATE versioned companion. There is no public or unversioned runtime fallback."
+  "_data_home": "AUTO_SUPPORT_CONFIG (or the proven sibling auto-support-config) points to the PRIVATE versioned companion. There is no public or unversioned runtime fallback."
 }

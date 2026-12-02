@@ -304,41 +304,42 @@ def search(root: str, query: str, allowlist: Iterable[str], denylist: Iterable[s
 
 
 def main():
-    ap = argparse.ArgumentParser(description="allowlist-gated retrieval over a product root")
+    ap = argparse.ArgumentParser(description="allowlist-gated retrieval over a product root",
+                                 argument_default=argparse.SUPPRESS)
     ap.add_argument("--root", required=True)
-    ap.add_argument("--policy", help="path to policy.json (index_allowlist/secret_denylist)")
+    ap.add_argument("--product", help="configured product slug (CONFIG.md settings /product)")
+    ap.add_argument("--config-dir", help="the companion root; taken on trust")
     ap.add_argument("--demo", action="store_true", help="explicitly use built-in demonstration defaults")
     ap.add_argument("--query", default="")
-    ap.add_argument("--list-files", action="store_true")
-    a = ap.parse_args()
+    ap.add_argument("--list-files", action="store_true", default=False)
+    a = vars(ap.parse_args())
 
     allow = ["README*", "docs/**", "public-faq/**", "CHANGELOG*", "examples/**", "**/*.example"]
     deny = ["**/.env", "**/.env.*", "*.pem", "*.key", "id_rsa", "secrets/**", "credentials/**",
             "vault/**", "src/**", "internal/**", "proprietary/**", "algorithms/**",
             "**/customer_data/**", "**/*.pii.*"]
-    selected = a.policy or os.environ.get("AUTO_SUPPORT_POLICY")
-    if a.demo and selected:
-        ap.error("--demo cannot override an explicit policy")
     try:
-        if selected:
-            pol = P.load_policy(selected)
-            if os.path.realpath(a.root) != str(P.resolve_product_root(selected, pol)):
+        if a.get("demo"):
+            P.refuse_legacy_env()
+            if "product" in a or os.environ.get(P.PRODUCT_ENV):
+                raise P.PolicyError("--demo cannot override a selected product")
+        else:
+            _slug, product = P.load_product(__file__, cli=a)
+            if os.path.realpath(a["root"]) != str(P.resolve_product_root(product)):
                 raise P.PolicyError("--root must match the selected product")
-            allow, deny = pol["index_allowlist"], pol["secret_denylist"]
-        elif not a.demo:
-            ap.error("select --policy or explicitly use --demo")
+            allow, deny = list(product["index_allowlist"]), list(product["secret_denylist"])
     except P.PolicyError as exc:
         ap.error(str(exc))
 
-    if a.list_files:
+    if a["list_files"]:
         try:
-            documents = allowed_files(a.root, allow, deny)
+            documents = allowed_files(a["root"], allow, deny)
         except OSError:
             print("[retrieval] incomplete evidence: the public document inventory could not be read", file=sys.stderr)
             return 2
         print(json.dumps(documents, indent=2))
         return 0
-    snips = search(a.root, a.query, allow, deny)
+    snips = search(a["root"], a.get("query", ""), allow, deny)
     print(json.dumps({"complete": snips.complete,
                       "snippets": [asdict(s) for s in snips] if snips.complete else []},
                      indent=2, ensure_ascii=False))

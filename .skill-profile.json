@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "selected": {
+    "DATA.md": {
+      "why": "companion state has retention and recovery rules users must follow"
+    },
+    "docs/decisions/": {
+      "why": "records the research and rejected guard designs that PHILOSOPHY.md cites"
+    }
+  },
+  "pending": {},
+  "declined": {}
+}

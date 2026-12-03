@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.2] - 2026-12-02
+
+### Added
+- README_CN.md, a full Simplified Chinese README, with an English | 简体中文 switcher at the top of both READMEs. The creator language is recorded as `creator_language` in `.skill-profile.json`.
+
+### Changed
+- The README install command and documentation list are generated blocks, rendered for both languages.
+
 ## [2.0.1] - 2026-12-02
 
 ### Fixed

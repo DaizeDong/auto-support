@@ -1,5 +1,9 @@
 # auto-support
 
+<!-- generated:languages -->
+**English** | [简体中文](README_CN.md)
+<!-- /generated:languages -->
+
 Draft cited answers to product questions from public documentation, with path and content checks
 outside the model and escalation requests for anything the docs cannot support.
 
@@ -26,9 +30,11 @@ returns local drafts; it does not post replies or run a Discord listener.
 
 ## Install
 
+<!-- generated:install -->
 ```text
 /plugin install github:DaizeDong/auto-support
 ```
+<!-- /generated:install -->
 
 Companion discovery uses the `fleet_guards` package: clone
 [fleet-guards](https://github.com/DaizeDong/fleet-guards), record it with
@@ -68,12 +74,14 @@ returns one neutral line and an escalation request, which is not a delivery rece
 
 ## Documentation
 
+<!-- generated:docs -->
 - [CONFIG.md](CONFIG.md)
-- [CONFIG.md](CONFIG.md): every setting, its default, product selection and migrating a legacy companion
-- [PHILOSOPHY.md](PHILOSOPHY.md): what the skill optimizes for and the alternatives it rejects
-- [DATA.md](DATA.md): companion layout, retention and recovery
-- [Initial design record](docs/decisions/2026-06-25-initial-design.md): research and rejected guard designs
-- [CHANGELOG.md](CHANGELOG.md)
+- [DATA.md](DATA.md)
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+<!-- /generated:docs -->
+
+The [initial design record](docs/decisions/2026-06-25-initial-design.md) keeps the research and the
+rejected guard designs that PHILOSOPHY.md cites. Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Acknowledgements and Citation
 

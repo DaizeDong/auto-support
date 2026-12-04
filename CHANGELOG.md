@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [3.0.0] - 2026-12-04
+
+### Changed
+- The companion follows `layout.json`, one described tree designed from what the skill keeps, replacing `storage.contract.json`. Config stays in `config/settings.json` and `config/products/<slug>.json`; operator records per product gather under `data/products/<slug>/` (`status.json`, `inventory.md`, `incidents.jsonl`); escalation dispatch keeps `data/escalation/state.json`, `dispatch.lock` and the transient `state.json.tmp`; delivery credentials are one ignored `secrets/delivery.env`.
+- `escalate.py` and `reminder_bridge.py` resolve their files by node address through `fleet_guards.runtime.layout`. The reminder bridge defaults to `reminders.db` in the `support-log` node when neither `--db` nor `SCHEDULE_DB_PATH` is given.
+- Secret references are `env:NAME` or `node:<address>#KEY`.
+- Config schema 2. `config_cli.py migrate` moves a schema 1 companion (migration 0002): product status, inventory and incident files move into the product folders, escalation state into `data/escalation/`, the incident procedure into `notes/`, and the license copy, the unused turn-ledger notes and the secrets README and templates are consumed.
+
+### Removed
+- `escalate.py --state-path`; the state lives at the `escalation-state` node.
+- The escalation state fixtures; the public examples are the generated config documents only.
+
 ## [2.0.2] - 2026-12-02
 
 ### Added

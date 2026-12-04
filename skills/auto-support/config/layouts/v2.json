@@ -1,0 +1,96 @@
+{
+  "layout_version": 2,
+  "skill": "auto-support",
+  "companion": {
+    "config": {
+      "nodes": {
+        "settings": {
+          "path": "settings.json",
+          "format": "json",
+          "description": "Choices that apply across products, such as which product to answer for; overrides only, never copies of defaults."
+        },
+        "products": {
+          "path": "products",
+          "entry": "{product}.json",
+          "params": {"product": "[a-z0-9]+(-[a-z0-9]+)*"},
+          "format": "json",
+          "description": "One document per product: public documentation root, allow and deny lists, confidence thresholds and delivery references (env: names, never values)."
+        }
+      }
+    },
+    "secrets": {
+      "nodes": {
+        "delivery-env": {
+          "path": "delivery.env",
+          "format": "lines",
+          "writer": "owner",
+          "track": "local",
+          "recovery": "credential-store",
+          "description": "NAME=value lines a delivery launcher injects as env: each product's bot token, relay webhook, review channel, founder and support channel ids. The names match the env: references in the product documents."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "escalation": {
+          "path": "escalation",
+          "description": "Founder escalation dispatch: what was sent, and whether a send is in flight or unresolved.",
+          "nodes": {
+            "escalation-state": {
+              "path": "state.json",
+              "format": "json",
+              "schema": "object: fingerprint -> {last_sent (epoch seconds), severity}; written by escalate.py",
+              "description": "Delivery fingerprints with last send time and severity; drives cooldown and deduplication. Never cleared to retry an uncertain delivery."
+            },
+            "escalation-lock": {
+              "path": "dispatch.lock",
+              "format": "text",
+              "protect": true,
+              "description": "Present while a dispatch runs or after one whose outcome is unknown; remove only after the delivery is reconciled."
+            },
+            "escalation-staging": {
+              "path": "state.json.tmp",
+              "format": "json",
+              "description": "Atomic replacement staging for the state file; exists only during a save and is never versioned."
+            }
+          }
+        },
+        "support-log": {
+          "path": "support-log",
+          "type": "tree",
+          "description": "Reminder database of every support turn and its state (pending, doing, done, blocked, cancelled), written only through the schedule-reminder CLI; holds the SQLite file and its sidecars."
+        },
+        "product-records": {
+          "path": "products",
+          "each": "{product}",
+          "params": {"product": "[a-z0-9]+(-[a-z0-9]+)*"},
+          "description": "Operator records per product, one folder each, kept apart from the product's configuration.",
+          "nodes": {
+            "product-status": {
+              "path": "status.json",
+              "format": "json",
+              "writer": "owner",
+              "schema": "object: status (string), secrets_captured (boolean), redteam_passed_on_real_product (boolean)",
+              "description": "Rollout status and evidence: whether credentials were captured and the red-team checks passed on the real deployment. Evidence, never configuration."
+            },
+            "product-inventory": {
+              "path": "inventory.md",
+              "format": "md",
+              "writer": "owner",
+              "description": "Confidential asset inventory used to review the product's deny list: asset class, example path or glob, why confidential, owner; never values. Keep only while maintained."
+            },
+            "product-incidents": {
+              "path": "incidents.jsonl",
+              "format": "jsonl",
+              "writer": "owner",
+              "protect": true,
+              "schema": "incident record v1: schema_version, incident_id, ts, product_slug, status, summary, recovery_dependencies",
+              "description": "Incident timeline appended by an operator following the incident procedure; kept until every recovery dependency closes."
+            }
+          }
+        }
+      }
+    },
+    "optional": ["notes"]
+  }
+}

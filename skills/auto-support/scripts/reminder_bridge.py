@@ -61,7 +61,7 @@ def _call(verb: str, args: list[str], db: str | None = None) -> dict:
     try:
         selected = db if db is not None else os.environ.get("SCHEDULE_DB_PATH")
         if selected is None:
-            raise D.DataBoundaryError("Set --db or SCHEDULE_DB_PATH to an absolute database in a PRIVATE versioned companion")
+            selected = D.support_log_db()
         target = D.private_file_path(selected, sidecars=("-wal", "-shm", "-journal"))
     except (D.DataBoundaryError, OSError, ValueError) as exc:
         raise ReminderError(str(exc)) from exc

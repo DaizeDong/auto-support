@@ -72,9 +72,9 @@ transport automatically; sending requires authorization from the surrounding wor
 
 ## Reminder persistence
 
-`reminder_bridge.py` records turns through the schedule-reminder CLI. Success requires an
-absolute database selected with `--db` or `SCHEDULE_DB_PATH`, checked against the companion
-worktree before each writing invocation. The database and its sidecars must stay in that worktree;
+`reminder_bridge.py` records turns through the schedule-reminder CLI into the companion's
+`support-log` node, or into an absolute database selected with `--db` or `SCHEDULE_DB_PATH`,
+checked against the companion worktree before each writing invocation. The database and its sidecars must stay in that worktree;
 hard links and paths outside it are rejected before the CLI runs. Success also requires an
 `api_version` in 1.x, positive integer `schema_version`, exact `ok: true`, and an item with a
 nonempty ID and recognized state. A transition must confirm the same ID and requested state.

@@ -1,6 +1,6 @@
 # Configuration
 
-Everything auto-support reads from its private companion. The schema is [config.schema.json](config.schema.json); the blocks below are generated from it, the storage contract and the migrations, and the prose around them covers workflows.
+Everything auto-support reads from its private companion. The schema is [config.schema.json](config.schema.json); the blocks below are generated from it, [layout.json](layout.json) and the migrations, and the prose around them covers workflows.
 
 To upgrade a companion after a release, run `python skills/auto-support/scripts/config_cli.py migrate`, read the plan, then rerun it with `--apply` and commit in the companion.
 
@@ -42,9 +42,9 @@ every entry point refuses and `migrate` reports a conflict.
 
 ### Delivery Credentials
 
-Product documents hold references, never values: `env:NAME` or `artifact:<id>#KEY`. The delivery
-launcher reads the product's `secrets/<slug>.discord.env` (from its `secrets/<slug>.discord.env.template`)
-and injects each line as an environment variable; the shipped scripts resolve none of them. The
+Product documents hold references, never values: `env:NAME` or `node:<address>#KEY`. The delivery
+launcher reads `secrets/delivery.env` (the `delivery-env` node, one `NAME=value` line per `env:`
+reference in the product documents) and injects each line as an environment variable; the shipped scripts resolve none of them. The
 `escalation` and `discord` groups describe that separately provisioned integration and enable
 nothing by themselves; `escalate.py` takes its relay, webhook and cooldown from its own flags and
 the environment below.
@@ -131,7 +131,7 @@ No secrets are declared.
 | `AUTO_SUPPORT_NOTIFIER` | string | Local notifier script escalate.py runs when neither --relay-cmd nor --webhook is given; default ~/.local/notifier.py. |
 | `AUTO_SUPPORT_MCP_ALLOW` | string | Comma-separated exact MCP tool names the PreToolUse hook passes on to the host permission prompt; every other MCP tool is blocked. |
 | `AUTO_SUPPORT_REMINDER_PY` | string | The installed schedule-reminder CLI that reminder_bridge.py calls; default ~/.local/reminder.py. |
-| `SCHEDULE_DB_PATH` | string | Absolute reminder database inside the PRIVATE companion worktree; reminder_bridge.py --db overrides it. |
+| `SCHEDULE_DB_PATH` | string | Absolute reminder database inside the PRIVATE companion; reminder_bridge.py --db overrides it, and without either the bridge uses the support-log node. |
 | `SCHEDULE_RELAY_PY` | string | Relay script escalate.py uses to send a confirmed alert through the schedule-reminder relay. |
 <!-- /generated:config-env -->
 
@@ -139,6 +139,7 @@ No secrets are declared.
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json: each product's policy.json and product.json become config/products/<slug>.json, @secret pointers become env: references, the allow and deny text exports and the registry are consumed, and status flags move to data/product-status.
+- Schema 2 (transform): Adopt layout.json: per-product status, inventory and incidents gather under data/products/<slug>/, escalation state moves to data/escalation/, the incident procedure moves to notes/, and the license copy, the unused turn-ledger notes and the secrets README and templates are consumed.
 <!-- /generated:config-versions -->
 
 ## Migrating From the Legacy Layout
@@ -154,11 +155,13 @@ null. Status flags move to `data/product-status/<slug>.json`.
 
 ## Reminder Persistence Setup
 
-Set `AUTO_SUPPORT_REMINDER_PY` to the installed `schedule-reminder` CLI and `SCHEDULE_DB_PATH` (or
-pass `--db`) to an absolute database inside the PRIVATE companion worktree, then initialize it:
+Set `AUTO_SUPPORT_REMINDER_PY` to the installed `schedule-reminder` CLI. The database defaults to
+`reminders.db` in the companion's `support-log` node; `SCHEDULE_DB_PATH` or `--db` selects another
+absolute database inside a PRIVATE worktree. Initialize it once:
 
 ```bash
-python "$AUTO_SUPPORT_REMINDER_PY" --db "$SCHEDULE_DB_PATH" init
+python -m fleet_guards.layout_cli path <auto-support> support-log --write --sub reminders.db
+python "$AUTO_SUPPORT_REMINDER_PY" --db <that path> init
 ```
 
 Require both a successful JSON receipt and exit code. The bridge checks the database and its SQLite
@@ -169,8 +172,8 @@ defines receipt validation, replay and transitions.
 
 ## Escalation State
 
-Escalation state resolves through the `fleet_guards` companion resolver to `data/escalation_state.json`.
-`--state-path` may only select a location inside that data directory, and an unresolved companion
-fails before dispatch; there is no in-repo fallback. The destination must sit inside a Git worktree
+Escalation state lives in the companion's `escalation` group: `data/escalation/state.json`, with
+the dispatch lock `dispatch.lock` and the staging file `state.json.tmp` beside it, all resolved by
+address through `fleet_guards`. An unresolved companion fails before dispatch; there is no in-repo fallback. The destination must sit inside a Git worktree
 that is not this tool tree, with no parent traversal, `.git` components, alternate streams, links or
 hard links.

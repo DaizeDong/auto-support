@@ -14,18 +14,18 @@
     }
   },
   "x-config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "skill": "auto-support",
     "discovery": {"env": "AUTO_SUPPORT_CONFIG", "sibling": "auto-support-config"},
     "documents": {
-      "settings": {"artifact": "config-settings"},
-      "products": {"artifact": "config-products"}
+      "settings": {"node": "settings"},
+      "products": {"node": "products"}
     },
     "env": {
       "AUTO_SUPPORT_NOTIFIER": {"type": "string", "description": "Local notifier script escalate.py runs when neither --relay-cmd nor --webhook is given; default ~/.local/notifier.py."},
       "AUTO_SUPPORT_MCP_ALLOW": {"type": "string", "description": "Comma-separated exact MCP tool names the PreToolUse hook passes on to the host permission prompt; every other MCP tool is blocked."},
       "AUTO_SUPPORT_REMINDER_PY": {"type": "string", "description": "The installed schedule-reminder CLI that reminder_bridge.py calls; default ~/.local/reminder.py."},
-      "SCHEDULE_DB_PATH": {"type": "string", "description": "Absolute reminder database inside the PRIVATE companion worktree; reminder_bridge.py --db overrides it."},
+      "SCHEDULE_DB_PATH": {"type": "string", "description": "Absolute reminder database inside the PRIVATE companion; reminder_bridge.py --db overrides it, and without either the bridge uses the support-log node."},
       "SCHEDULE_RELAY_PY": {"type": "string", "description": "Relay script escalate.py uses to send a confirmed alert through the schedule-reminder relay."}
     },
     "checks": ["skills/auto-support/scripts/policy.py:check_bands"],
@@ -160,8 +160,8 @@
     },
     "secret_ref": {
       "type": "string",
-      "pattern": "^(env:[A-Z][A-Z0-9_]*|artifact:[a-z0-9]+([-_][a-z0-9]+)*(#[A-Za-z0-9_.-]+)?)$",
-      "description": "A reference to a secret, never its value: env:NAME, injected by the launcher that loads the product's secrets/<slug>.discord.env, or artifact:<id>#KEY."
+      "pattern": "^(env:[A-Z][A-Z0-9_]*|node:[a-z0-9]+(-[a-z0-9]+)*(#[A-Za-z0-9_.-]+)?)$",
+      "description": "A reference to a secret, never its value: env:NAME, injected by the launcher that loads the product's secrets/delivery.env, or node:<address>#KEY."
     }
   }
 }

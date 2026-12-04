@@ -20,6 +20,14 @@
         "products/*/product.json#/display_name", "products/*/product.json#/docs_url", "products/*/product.json#/note"
       ],
       "legacy_env": ["AUTO_SUPPORT_POLICY"]
+    },
+    {
+      "from": 1, "to": 2, "kind": "transform", "module": "0002_layout_tree.py", "layout": "v2.json",
+      "summary": "Adopt layout.json: per-product status, inventory and incidents gather under data/products/<slug>/, escalation state moves to data/escalation/, the incident procedure moves to notes/, and the license copy, the unused turn-ledger notes and the secrets README and templates are consumed",
+      "sources": ["data/product-status/*.json", "inventory/*.md", "metrics/*/incidents.jsonl", "metrics/SCHEMA.md",
+                  "escalation_state.json", "escalation_state.json.lock", "data/escalation_state.json",
+                  "data/escalation_state.json.lock", "runbooks/incident-response.md", "LICENSE", "secrets/README.md",
+                  "secrets/.gitkeep", "secrets/*.env.template"]
     }
   ]
 }

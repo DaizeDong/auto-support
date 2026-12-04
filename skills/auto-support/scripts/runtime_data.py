@@ -1,9 +1,9 @@
-"""Resolve escalation output inside the separate PRIVATE companion.
+"""Resolve runtime output inside the separate PRIVATE companion by layout.json address.
 
-Discovery is provided by the installed fleet_guards package. This adapter adds path-only target
-containment: the destination must be inside a Git worktree outside this tool tree.
-An unresolved companion is an error before any write or send; there is no in-repo
-fallback. Repository visibility is enforced at commit time, not at runtime.
+The installed fleet_guards package compiles layout.json and finds the companion. This adapter adds
+path-only target containment: the destination must be inside a Git worktree outside this tool tree.
+An unresolved companion is an error before any write or send; there is no in-repo fallback.
+Repository visibility is enforced at commit time, not at runtime.
 """
 from __future__ import annotations
 
@@ -19,27 +19,29 @@ class DataBoundaryError(RuntimeError):
     pass
 
 
-def _guard_base(*, companion=False, override=None, required=True):
-    if override is not None:
-        selected = Path(override).expanduser()
-        if not str(override).strip() or not selected.is_dir():
-            raise DataBoundaryError("Explicit config directory must exist")
-        return selected.resolve()
+def _layout():
     try:
-        from fleet_guards.runtime import companion_resolver
+        from fleet_guards.runtime import layout
     except ImportError as exc:
         raise DataBoundaryError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    resolver = companion_resolver(source_root=REPO_ROOT)
     try:
-        result = (resolver.resolve_companion_root("auto-support") if companion else
-                  resolver.resolve_data_dir("auto-support"))
+        lay = layout(source_root=REPO_ROOT)
+        lay.companion_root()
     except (OSError, ValueError, RuntimeError) as exc:
-        raise DataBoundaryError("Cannot resolve the private companion; check AUTO_SUPPORT_CONFIG") from exc
-    if result is None and not required:
-        return None
-    if result is None:
-        raise DataBoundaryError("Set AUTO_SUPPORT_CONFIG to a PRIVATE versioned companion before recording escalations")
-    return Path(result).resolve()
+        raise DataBoundaryError("Cannot resolve the private companion; set AUTO_SUPPORT_CONFIG (%s)" % exc) from exc
+    return lay
+
+
+def node_path(address, sub=None, **params):
+    """The checked companion path of a layout node; creates its parent directory."""
+    lay = _layout()
+    try:
+        target = lay.write_path(address, sub=sub, **params)
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise DataBoundaryError(str(exc)) from exc
+    if Path(target).resolve().is_relative_to(REPO_ROOT):
+        raise DataBoundaryError("Output cannot be inside the public tool repository")
+    return Path(target)
 
 
 def _private_repo(path):
@@ -105,22 +107,19 @@ def private_file_path(value, *, sidecars=()):
     return target
 
 
-def state_path(value=None):
-    base = _guard_base()
-    if base.is_relative_to(REPO_ROOT):
-        raise DataBoundaryError("Output cannot be inside the public tool repository")
-    if value is None:
-        value = "escalation_state.json"
-    raw = str(value).replace("\\", "/")
-    if any(part.lower() in ("..", ".git") or part.endswith((" ", ".")) for part in raw.split("/")):
-        raise DataBoundaryError("State path contains unsafe components")
-    requested = Path(value).expanduser()
-    if requested.drive and not requested.is_absolute():
-        raise DataBoundaryError("Drive-relative output is not allowed")
-    target = (requested if requested.is_absolute() else base / requested).resolve()
-    if not target.is_relative_to(base) or target == base or ":" in str(target.relative_to(base)):
-        raise DataBoundaryError("State path must remain inside the private data directory")
-    root = _private_repo(base)
-    if _private_repo(target) != root:
-        raise DataBoundaryError("State destination crosses a repository boundary")
-    return private_file_path(target, sidecars=(".lock", ".tmp"))
+def state_paths():
+    """(state, lock, staging) of the escalation dispatch, each checked against links and repository escapes."""
+    state = node_path("escalation-state")
+    lock = node_path("escalation-lock")
+    staging = node_path("escalation-staging")
+    root = _private_repo(state)
+    for path in (state, lock, staging):
+        private_file_path(path)
+        if _private_repo(path) != root:
+            raise DataBoundaryError("State destination crosses a repository boundary")
+    return state, lock, staging
+
+
+def support_log_db():
+    """The default reminder database: the support-log node of this companion."""
+    return node_path("support-log", sub="reminders.db")

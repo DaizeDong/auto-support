@@ -95,7 +95,7 @@ State and escalation use the existing integrations:
   private dispatch lock and inspect the receiver before retrying; critical alerts do not bypass it.
 
 Before the first persisted turn, follow [reminder persistence setup](../../CONFIG.md#reminder-persistence-setup).
-It requires the installed CLI, an absolute PRIVATE database, explicit initialization and a
+It requires the installed CLI, a PRIVATE database (the companion's `support-log` node by default), explicit initialization and a
 successful JSON receipt. `DRAFT READY` covers draft configuration, not persistence readiness.
 
 ## Required boundaries

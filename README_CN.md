@@ -10,7 +10,7 @@
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v2.0.2](https://img.shields.io/badge/Version-v2.0.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
@@ -46,7 +46,7 @@ python skills/auto-support/scripts/answer_pipeline.py --config-dir ../auto-suppo
 - 回答就是检索到的原文摘录。要改写措辞，得另接一套单独验证过的集成。
 - 大段文字章节的切分依赖本机装的 `llmcall` 判定模型。精确的源范围只能证明出处，证明不了解读是对的，详见 [source-scope.md](skills/auto-support/reference/source-scope.md)（英文）。
 - 钩子在宿主上的覆盖范围、Discord 监听、密钥下发和真实的转发送达，都要在实际部署上核实，包括跑一遍[红队检查](skills/auto-support/reference/redteam.md)（英文），然后才能打开草稿以外的模式。本插件不安装操作系统级沙箱。
-- 配置和运行记录只放在 PRIVATE 的 `auto-support-config` 伴生仓里，目录结构由 [storage.contract.json](storage.contract.json) 规定，保留期和恢复方法见 [DATA.md](DATA.md)（英文）。目标路径不在 Git 工作树里，或者落在本仓库之内，写入一律拒绝，也没有退回仓内的后备路径。这些只是路径检查，没有任何东西核对可见性，所以放数据之前，先把伴生仓的 GitHub 远端建成 PRIVATE。
+- 配置和运行记录只放在 PRIVATE 的 `auto-support-config` 伴生仓里，目录结构由 [layout.json](layout.json) 这棵带说明的树规定，保留期和恢复方法见 [DATA.md](DATA.md)（英文）。目标路径不在 Git 工作树里，或者落在本仓库之内，写入一律拒绝，也没有退回仓内的后备路径。这些只是路径检查，没有任何东西核对可见性，所以放数据之前，先把伴生仓的 GitHub 远端建成 PRIVATE。
 - 要持久化每一轮对话，需要装 `schedule-reminder`，并显式初始化数据库。
 
 ## 文档

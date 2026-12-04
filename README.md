@@ -11,7 +11,7 @@ outside the model and escalation requests for anything the docs cannot support.
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v2.0.2](https://img.shields.io/badge/Version-v2.0.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
@@ -66,7 +66,7 @@ returns one neutral line and an escalation request, which is not a delivery rece
   checked on the real deployment, including the [red-team checks](skills/auto-support/reference/redteam.md),
   before any mode beyond drafting is enabled. No operating-system sandbox is installed.
 - Configuration and runtime records live only in a PRIVATE `auto-support-config` companion, laid
-  out by [storage.contract.json](storage.contract.json); retention and recovery are in
+  out by [layout.json](layout.json), one described tree; retention and recovery are in
   [DATA.md](DATA.md). Writes refuse any destination outside a
   Git worktree or inside this repository, with no in-repo fallback. These are path checks only:
   nothing checks visibility, so create the companion's GitHub remote as PRIVATE before adding data.

@@ -32,7 +32,7 @@ from contextlib import contextmanager
 import math
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from runtime_data import state_path as _state_path, DataBoundaryError  # noqa: E402
+from runtime_data import state_paths as _state_paths, DataBoundaryError  # noqa: E402
 from sanitization import redact as _redact  # noqa: E402
 
 DEFAULT_RELAY = os.path.expanduser(os.environ.get("AUTO_SUPPORT_NOTIFIER", "~/.local/notifier.py"))
@@ -56,10 +56,10 @@ def _load_state(path: str) -> dict:
 
 def _save_state(path: str, state: dict) -> None:
     destination = Path(path)
-    if Path(_state_path(path)) != destination:
+    current, _, tmp = _state_paths()
+    if current != destination:
         raise DataBoundaryError("State destination changed before saving")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    tmp = destination.with_name(destination.name + ".tmp")
     stream = tmp.open("x", encoding="utf-8")
     try:
         with stream:
@@ -84,10 +84,9 @@ class StateLockCleanupError(OSError):
 @contextmanager
 def _state_lock(path):
     destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if Path(_state_path(path)) != destination:
+    current, lock, _ = _state_paths()
+    if current != destination:
         raise DataBoundaryError("State destination changed before locking")
-    lock = destination.with_name(destination.name + ".lock")
     dispatch = _DispatchState()
     try:
         stream = lock.open("x", encoding="utf-8")
@@ -124,7 +123,7 @@ class EscalationResult:
 
 def escalate(question: str, *, trigger: str, user_id: str = "", channel: str = "",
              answer_ref: str = "", relay_cmd: str | None = None, webhook: str | None = None,
-             dedup_window_sec: int = 14400, state_path: str | None = None,
+             dedup_window_sec: int = 14400,
              now: float | None = None, dry_run: bool = False) -> EscalationResult:
     now = now if now is not None else time.time()
     severity = "critical" if trigger in CRITICAL else "low"
@@ -132,7 +131,7 @@ def escalate(question: str, *, trigger: str, user_id: str = "", channel: str = "
     fp = _fingerprint(topic, user_id + "|" + channel, intent=trigger)
     if dry_run:
         return EscalationResult(False, False, severity, fp, "dry_run")
-    state_path = str(_state_path(state_path))
+    state_path = str(_state_paths()[0])
 
     with _state_lock(state_path) as dispatch:
         state = _load_state(state_path)
@@ -268,13 +267,12 @@ def main():
     ap.add_argument("--relay-cmd", default=None)
     ap.add_argument("--webhook", default=None)
     ap.add_argument("--dedup-window-sec", type=int, default=14400)
-    ap.add_argument("--state-path", default=None)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     try:
         r = escalate(a.question, trigger=a.trigger, user_id=a.user_id, channel=a.channel,
                      answer_ref=a.answer_ref, relay_cmd=a.relay_cmd, webhook=a.webhook,
-                     dedup_window_sec=a.dedup_window_sec, state_path=a.state_path, dry_run=a.dry_run)
+                     dedup_window_sec=a.dedup_window_sec, dry_run=a.dry_run)
     except (RuntimeError, OSError, ValueError) as exc:
         detail = str(exc) if isinstance(exc, (DataBoundaryError, StateLockCleanupError)) else type(exc).__name__
         print("Escalation failed: " + detail, file=sys.stderr)

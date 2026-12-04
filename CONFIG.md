@@ -7,7 +7,7 @@ To upgrade a companion after a release, run `python skills/auto-support/scripts/
 ## First Setup
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `AUTO_SUPPORT_CONFIG`, then `AUTO_SUPPORT_DATA_DIR` when it ends in `data`, then a proven sibling `auto-support-config`.
+Discovery: `--config-dir`, then `AUTO_SUPPORT_CONFIG`, then a proven sibling `auto-support-config`; `AUTO_SUPPORT_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/auto-support/scripts/config_cli.py init --config-dir <private-clone>
